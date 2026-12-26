@@ -24,8 +24,15 @@ python train.py
 
 ## Read the results
 
-The smoothed baseline uses (past opens + 1) / (past clicks + 5). On the seeded holdout it scores **52.22% precision in the highest decile** against **20.35%** overall. It predicts 22.77% on average, overestimating demand. Its Brier score is 0.13922 and log loss is 0.43546.
+The baseline estimates (past opens + 1) / (past clicks + 5). LightGBM selected 69 boosting rounds. [View the training run](https://github.com/Saksham06/adtech-open-propensity/actions/runs/51902421869).
 
-Compare LightGBM on all three metrics. Better top-decile precision can coexist with worse probabilities. Inspect the mean score before using it to estimate volume. See the [CI run](../../actions) for the side-by-side output.
+| Holdout metric | Smoothed history | LightGBM |
+| --- | ---: | ---: |
+| Top 10% precision | 52.22% | 54.13% |
+| Log loss | 0.43546 | 0.43130 |
+| Brier score | 0.13922 | 0.13759 |
+| Mean predicted probability | 22.77% | 23.31% |
+
+**Ranking improved, but the volume estimate got worse.** Of the 630 clicks ranked highest by each approach, LightGBM identified 341 opens versus 329 for history. The actual overall open rate was 20.35%. LightGBM overpredicted it by 2.96 percentage points after the shift. Before using these probabilities for planning, check calibration on a fresh time window.
 
 All data are simulated. These results say nothing about incremental ad impact or performance on advertiser traffic.
